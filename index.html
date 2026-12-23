@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geri takip etmeyenler</title>
+<meta name="claude:search" content="Instagram veri indirme dosyasını (ZIP, JSON veya HTML) yükleyip seni geri takip etmeyen hesapları listeleyen bir araç. Arama, sıralama, kontrol edildi işareti ve listeyi kopyalama var. Her şey tarayıcıda çalışır, şifre istemez. Unfollowers checker, takipçi analizi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121217);--ink:light-dark(#16161d,#f1f0f4);--mut:light-dark(#5d5c68,#a6a5b2);--line:light-dark(#e6e4ea,#2a2a33);--card:light-dark(#f6f5f8,#1b1b22);--hot:#ff5a4e;--hotd:light-dark(#d8392e,#ff7d73);--hero:light-dark(#ff5a4e,#3a1513);--heroink:light-dark(#16161d,#ffe9e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hotd);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:var(--heroink);padding:34px 0 30px}
+.hero h1{font-size:clamp(32px,6vw,52px);max-width:16ch}
+.hero p{max-width:60ch;margin:12px 0 0;font-size:17px}
+.drop{margin-top:22px;border:2px dashed currentColor;border-radius:18px;padding:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.04))}
+.drop.over{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1))}
+.drop b{display:block;font-size:18px}
+.drop small{opacity:.85}
+.pick{background:#16161d;color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:44px;font-weight:600}
+.ghost{background:transparent;border:2px solid currentColor;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600}
+.drop .txt{flex:1 1 240px}
+#msg{margin:12px 0 0;font-weight:600;min-height:1.5em}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <h1>Seni geri takip etmeyenleri bul</h1>
+    <p>Instagram'dan indirdiğin veri dosyasını buraya at, kimin seni takip etmediğini anında gör. Şifre yok, giriş yok; dosya bilgisayarından çıkmaz, her şey bu sayfada hesaplanır.</p>
+    <div class="drop" id="drop">
+      <div class="txt">
+        <b>ZIP dosyasını sürükle bırak</b>
+        <small>ya da içinden <code>followers_1.json</code> ve <code>following.json</code> dosyalarını seç (HTML biçimi de olur)</small>
+      </div>
+      <button class="pick" id="pickBtn" type="button">Dosya seç</button>
+      <button class="ghost" id="demoBtn" type="button">Örnekle dene</button>
+      <input id="file" type="file" multiple accept=".zip,.json,.html" hidden>
+    </div>
+    <p id="msg" role="status"></p>
+  </div>
+</header>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0 8px}
+.stat{background:var(--card);border-radius:16px;padding:14px 16px}
+.stat span{display:block;color:var(--mut);font-size:14px}
+.stat strong{font:700 34px/1.1 Sora,sans-serif}
+.stat.key strong{color:var(--hotd)}
+#demoNote{color:var(--mut);font-size:14px;margin:0}
+</style>
+<section class="wrap" id="res" hidden>
+  <div class="stats">
+    <div class="stat"><span>Takip ettiğin</span><strong id="sFollowing">0</strong></div>
+    <div class="stat"><span>Takipçin</span><strong id="sFollowers">0</strong></div>
+    <div class="stat key"><span>Geri takip etmeyen</span><strong id="sNot">0</strong></div>
+    <div class="stat"><span>Karşılıklı</span><strong id="sMutual">0</strong></div>
+  </div>
+  <p id="demoNote" hidden>Şu an örnek veriler gösteriliyor; kendi dosyanı yükleyince değişir.</p>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:22px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;min-height:44px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--hot)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar input[type=search]{flex:1 1 220px;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.bar select{padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.bar .ghost{border-width:1px;border-color:var(--line)}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--mut)}
+.bar label input{width:20px;height:20px;accent-color:var(--hot)}
+#list{list-style:none;padding:0;margin:14px 0 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+#list li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+#list li.done{opacity:.45}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 17px Sora,sans-serif;color:#fff}
+.who{flex:1;overflow:hidden}
+.who a{color:var(--ink);font-weight:600;text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who a:hover{text-decoration:underline}
+.who small{color:var(--mut);font-size:13px}
+.chk{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-size:18px}
+li.done .chk{background:var(--hot);border-color:var(--hot);color:#fff}
+#empty{color:var(--mut);padding:20px 0 40px}
+</style>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Kullanıcı adı ara" aria-label="Kullanıcı adı ara">
+    <select id="sort" aria-label="Sıralama">
+      <option value="old">En eski takip önce</option>
+      <option value="new">En yeni takip önce</option>
+      <option value="az">A → Z</option>
+      <option value="za">Z → A</option>
+    </select>
+    <label><input type="checkbox" id="hideDone"> İşaretlileri gizle</label>
+    <button class="ghost" id="copyBtn" type="button">Listeyi kopyala</button>
+  </div>
+  <ul id="list"></ul>
+  <p id="empty" hidden>Bu listede kimse yok. Helal olsun.</p>
+</section>
+
+<style>
+.how{background:var(--card);padding:34px 0 44px}
+.how h2{font-size:clamp(24px,4vw,32px)}
+.how ol{counter-reset:s;list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.how li{counter-increment:s;background:var(--bg);border-radius:14px;padding:14px 16px 14px 56px;position:relative}
+.how li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#16161d;display:grid;place-items:center;font:700 15px Sora,sans-serif}
+.how p{color:var(--mut);max-width:70ch}
+</style>
+<section class="how">
+  <div class="wrap">
+    <h2>Dosyayı Instagram'dan nasıl alırsın</h2>
+    <ol>
+      <li>Instagram'da profiline git, sağ üstteki menüden <b>Hesaplar Merkezi</b>'ne gir.</li>
+      <li><b>Bilgilerin ve izinlerin</b> → <b>Bilgilerini dışa aktar</b> → <b>Dışa aktarma oluştur</b>.</li>
+      <li>Hesabını seç, <b>Cihaza aktar</b> de.</li>
+      <li><b>Bilgileri özelleştir</b>'den sadece <b>Takipçiler ve takip edilenler</b>'i bırak.</li>
+      <li>Tarih aralığı <b>Tüm zamanlar</b>, biçim <b>JSON</b> olsun, başlat.</li>
+      <li>Hazır olunca gelen bildirimden ZIP'i indir, buraya at. Genelde birkaç dakika ile birkaç saat arası sürer.</li>
+    </ol>
+    <p>Menü adları Instagram güncellemeleriyle biraz değişebilir. Bu sayfa hiçbir yere bağlanmaz ve senin adına takipten çıkma gibi bir işlem yapmaz; listeye bakıp elle çıkarsın. Instagram veya Meta ile bağlantılı değildir.</p>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={followers:{},following:{},tab:'not',demo:false,done:{}};
+try{S.done=JSON.parse(localStorage.getItem('tt-done')||'{}')}catch(e){}
+const saveDone=()=>{try{localStorage.setItem('tt-done',JSON.stringify(S.done))}catch(e){}};
+
+const nameFromHref=h=>{const m=String(h||'').match(/instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)/);return m?m[1].toLowerCase():''};
+function fromJSON(obj){
+  const out={};
+  const walk=o=>{
+    if(Array.isArray(o)){o.forEach(walk);return}
+    if(o&&typeof o==='object'){
+      if(Array.isArray(o.string_list_data)){
+        const d=o.string_list_data[0]||{};
+        const u=(d.value||o.title||nameFromHref(d.href)||'').toLowerCase().trim();
+        if(u)out[u]=d.timestamp||0;return;
+      }
+      Object.values(o).forEach(walk);
+    }
+  };
+  walk(obj);return out;
+}
+function fromHTML(txt){
+  const out={};
+  const doc=new DOMParser().parseFromString(txt,'text/html');
+  doc.querySelectorAll('a[href*="instagram.com"]').forEach(a=>{
+    const u=nameFromHref(a.getAttribute('href'));
+    if(!u)return;
+    let ts=0;const box=a.closest('div')?.parentElement;
+    const t=box?.textContent.match(/(\w{3} \d{1,2}, \d{4}[^\d]*\d{1,2}:\d{2}\s?[ap]m)/i);
+    if(t){const p=Date.parse(t[1].replace(/,? ?(\d)/,' $1'));if(!isNaN(p))ts=p/1000}
+    out[u]=ts;
+  });
+  return out;
+}
+const kind=n=>{const b=n.split('/').pop().toLowerCase();if(/^followers(_\d+)?\.(json|html)$/.test(b))return'followers';if(/^following\.(json|html)$/.test(b))return'following';return''};
+const parse=(name,txt)=>name.toLowerCase().endsWith('.json')?fromJSON(JSON.parse(txt)):fromHTML(txt);
+
+async function handle(files){
+  const msg=$('msg');msg.textContent='Okunuyor…';
+  const fol={},ing={};let found=0;
+  try{
+    for(const f of files){
+      if(/\.zip$/i.test(f.name)){
+        if(!window.JSZip)throw new Error('ZIP okuyucu yüklenemedi; JSON dosyalarını ayrı seç.');
+        const z=await JSZip.loadAsync(f);
+        for(const p of Object.keys(z.files)){
+          const k=kind(p);if(!k||z.files[p].dir)continue;
+          Object.assign(k==='followers'?fol:ing,parse(p,await z.files[p].async('string')));found++;
+        }
+      }else{
+        const k=kind(f.name);
+        if(!k)continue;
+        Object.assign(k==='followers'?fol:ing,parse(f.name,await f.text()));found++;
+      }
+    }
+    if(!found)throw new Error('İçinde followers / following dosyası bulamadım. Dışa aktarmada "Takipçiler ve takip edilenler" seçili mi?');
+    if(!Object.keys(ing).length)throw new Error('following dosyası eksik, onu da ekle.');
+    if(!Object.keys(fol).length)throw new Error('followers dosyası eksik, onu da ekle.');
+    S.followers=fol;S.following=ing;S.demo=false;S.tab='not';
+    msg.textContent='Tamam, yüklendi.';render();snap();
+    $('res').scrollIntoView({behavior:'smooth'});
+  }catch(e){msg.textContent='Olmadı: '+(e.message||e)}
+}
+
+const tabsDef=[['not','Geri takip etmeyenler'],['fans','Senin takip etmediklerin'],['mutual','Karşılıklı']];
+const colors=['#ff5a4e','#2f6bff','#12a37b','#f2a100','#9b4dff','#e0438d','#0f8fb3'];
+function lists(){
+  const fo=S.followers,fi=S.following;
+  return{
+    not:Object.keys(fi).filter(u=>!(u in fo)).map(u=>[u,fi[u]]),
+    fans:Object.keys(fo).filter(u=>!(u in fi)).map(u=>[u,fo[u]]),
+    mutual:Object.keys(fi).filter(u=>u in fo).map(u=>[u,fi[u]])
+  };
+}
+const fmt=ts=>ts?new Date(ts*1000).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'}):'';
+let current=[];
+function render(){
+  const L=lists();
+  $('res').hidden=false;$('demoNote').hidden=!S.demo;
+  $('sFollowing').textContent=Object.keys(S.following).length;
+  $('sFollowers').textContent=Object.keys(S.followers).length;
+  $('sNot').textContent=L.not.length;$('sMutual').textContent=L.mutual.length;
+  $('tabs').innerHTML=tabsDef.map(([k,t])=>`<button role="tab" data-k="${k}" aria-selected="${S.tab===k}">${t} (${L[k].length})</button>`).join('');
+  const q=$('q').value.trim().toLowerCase(),so=$('sort').value,hide=$('hideDone').checked;
+  let a=L[S.tab].filter(([u])=>u.includes(q));
+  if(hide)a=a.filter(([u])=>!S.done[u]);
+  a.sort((x,y)=>so==='az'?x[0].localeCompare(y[0]):so==='za'?y[0].localeCompare(x[0]):so==='new'?y[1]-x[1]:x[1]-y[1]);
+  current=a;
+  const verb=S.tab==='fans'?'Seni takip:':'Takip ettin:';
+  $('list').innerHTML=a.map(([u,ts])=>{
+    const c=colors[[...u].reduce((s,ch)=>s+ch.charCodeAt(0),0)%colors.length];
+    return `<li class="${S.done[u]?'done':''}"><span class="av" style="background:${c}">${esc(u[0].toUpperCase())}</span><div class="who"><a href="https://www.instagram.com/${esc(u)}/" target="_blank" rel="noopener">@${esc(u)}</a><small>${ts?verb+' '+fmt(ts):'&nbsp;'}</small></div><button class="chk" data-u="${esc(u)}" aria-label="@${esc(u)} kontrol edildi" aria-pressed="${!!S.done[u]}">✓</button></li>`;
+  }).join('');
+  $('empty').hidden=a.length>0;
+}
+
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({followers:S.followers,following:S.following,tab:S.tab,demo:S.demo,q:$('q').value,sort:$('sort').value,hide:$('hideDone').checked}));
+
+$('pickBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{if(e.target.files.length)handle([...e.target.files]);e.target.value=''};
+const d=$('drop');
+d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
+d.ondragleave=()=>d.classList.remove('over');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('over');handle([...e.dataTransfer.files])};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.k;render();snap()}};
+['q','sort','hideDone'].forEach(id=>$(id).addEventListener('input',()=>{render();snap()}));
+$('list').onclick=e=>{const b=e.target.closest('.chk');if(!b)return;const u=b.dataset.u;if(S.done[u])delete S.done[u];else S.done[u]=1;saveDone();render()};
+$('copyBtn').onclick=async()=>{
+  const t=current.map(([u])=>'@'+u).join('\n');
+  try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Kopyalandı'}catch(e){$('copyBtn').textContent='Kopyalanamadı'}
+  setTimeout(()=>$('copyBtn').textContent='Listeyi kopyala',1600);
+};
+$('demoBtn').onclick=()=>{
+  const now=Date.now()/1000,day=86400,n=['kebapci_ali','mert.fit','zeynep.art','ankara_gunluk','burak_codes','selin.travel','eren06','defne.photo','kaan_garage','ece_bakery','oguz.dj','ayse_reads'];
+  const fi={},fo={};
+  n.forEach((u,i)=>fi[u]=now-(i*37+5)*day);
+  ['mert.fit','burak_codes','eren06','ece_bakery','ayse_reads','tolga.sk','irem_music'].forEach((u,i)=>fo[u]=now-(i*29+3)*day);
+  S.followers=fo;S.following=fi;S.demo=true;S.tab='not';$('msg').textContent='';render();snap();
+};
+addEventListener('claude:export',e=>e.detail.setRows('#list',current.map(([u,ts])=>({'Kullanıcı':'@'+u,'Profil':'https://www.instagram.com/'+u+'/','Tarih':fmt(ts),'Kontrol edildi':S.done[u]?'evet':'hayır'}))));
+
+const start=s=>{
+  if(s&&s.following&&Object.keys(s.following).length){
+    S.followers=s.followers;S.following=s.following;S.tab=s.tab||'not';S.demo=!!s.demo;
+    if(s.q!=null)$('q').value=s.q;if(s.sort)$('sort').value=s.sort;$('hideDone').checked=!!s.hide;render();
+  }
+};
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>

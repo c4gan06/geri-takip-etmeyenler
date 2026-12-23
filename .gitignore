@@ -1,0 +1,12 @@
+# Instagram veri dosyaları (kişisel veri, repoya girmesin)
+*.zip
+*.json
+followers*.html
+following*.html
+connections/
+instagram-*/
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
